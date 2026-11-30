@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mix Looky — supplementary mockups</title>
+<style>
+/* ---- page chrome for the mockup sheet itself (not part of the app) ---- */
+*{box-sizing:border-box}
+body{margin:0;padding:28px 24px 60px;background:#0d0e10;color:#d5d8df;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.sheet-title{font-size:20px;font-weight:700;margin:0 0 6px}
+.sheet-note{color:#969eab;max-width:900px;line-height:1.5;margin:0 0 8px}
+.board{margin-top:44px}
+.board h2{font-size:15px;margin:0 0 4px;color:#f1f2f5}
+.board h2 b{color:#75acef;margin-right:8px}
+.board p.cap{color:#969eab;max-width:900px;line-height:1.5;margin:0 0 14px}
+.frame{overflow-x:auto}
+.w1440{width:1440px}
+.w760{width:760px}
+.flexrow{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.note{font-size:11px;color:#858b97;margin-top:8px;max-width:520px;line-height:1.45}
+.tag{display:inline-block;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#141619;background:#75acef;border-radius:3px;padding:2px 6px;margin-right:6px;font-weight:700}
+
+/* ---- v7 reference styles, copied unchanged ---- */
+.mx{background:#141619;color:#d5d8df;font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border:1px solid #373a40;border-radius:9px;overflow:hidden}
+.mxbar{height:47px;background:#202329;display:flex;align-items:center;gap:17px;padding:0 13px;border-bottom:1px solid #373a40}
+.mxbrand{font-size:13px;letter-spacing:3px;font-weight:700;color:#dfe2e9}
+.mxsep{height:24px;width:1px;background:#41444a}
+.mxsmall{font-size:9px;letter-spacing:1px;color:#8d929d}
+.mxvalue{color:#f0f1f4;font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.mxtab{padding:7px 14px;background:#373c46;border-radius:4px;font-size:11px;font-weight:600;color:#f1f2f5}
+.mxctl{background:#292d34;border:1px solid #424650;border-radius:4px;padding:5px 9px;color:#c5c9d2;white-space:nowrap}
+.mxsp{flex:1}
+.mxtool{height:37px;background:#1b1e23;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #373a40}
+.mxgrid{display:grid;grid-template-columns:155px minmax(0,1fr) 180px 180px}
+.mxheader{height:70px;background:#202329;border-bottom:1px solid #474b53}
+.mxheadcell{padding:9px 10px;position:relative;border-right:1px solid #3e4149;overflow:hidden}
+.mxlabel{font-size:10px;font-weight:600;letter-spacing:1.1px;color:#d0d4dc}
+.mxsub{font-size:9px;color:#858b97;margin-top:5px}
+.mxrow{height:82px;border-bottom:1px solid #363a41}
+.mxtrack{position:relative;display:flex;align-items:center;gap:9px;padding:10px 8px 10px 14px;background:#21242a;border-right:1px solid #424650}
+.mxtrackcolor{position:absolute;left:0;top:0;bottom:0;width:4px}
+.mxtrackname{font-size:12px;font-weight:600;color:#e9ebf0}
+.mxtracktype{font-size:9px;color:#858c98;margin-top:5px}
+.mxtracknum{color:#747a85;font-size:10px;font-variant-numeric:tabular-nums}
+.mxmini{margin-left:auto;color:#828a96;font-size:13px}
+.mxfreq{padding:6px 8px;display:grid;grid-template-columns:35px 1fr;background:#1c1f24;border-right:1px solid #464a52;position:relative}
+.mxflabel{font-size:8px;color:#939ba8;line-height:11px;text-align:right;padding-right:6px;white-space:nowrap}
+.mxplot{position:relative;min-width:0}
+.mxflane{height:11px;position:relative;border-bottom:1px solid #252930}
+.mxband{position:absolute;height:7px;top:2px;border-radius:2px;min-width:2px}
+.mxguide{position:absolute;top:0;bottom:0;border-left:1px solid #363b45;pointer-events:none}
+.mxfticks{position:absolute;bottom:7px;left:43px;right:8px;height:26px}
+.mxfticks span{position:absolute;transform:translateX(-50%);font-size:8px;color:#aeb4bf;white-space:nowrap;text-align:center}
+.mxfticks small{display:block;color:#727b89;font-size:8px;margin-top:3px}
+.mxlevels{position:relative;background:#202329;padding:0 13px;border-right:1px solid #3e4149}
+.mxpangrid{position:absolute;left:13px;right:13px;top:0;bottom:0;pointer-events:none}
+.mxpanmark{position:absolute;top:0;bottom:0;border-left:1px solid #363b45}
+.mxpanmark.center{border-left-color:#696e77}
+.mxpanscale{position:absolute;left:13px;right:13px;bottom:6px;height:21px}
+.mxpanscale span{position:absolute;transform:translateX(-50%);font-size:7px;color:#aeb4bf;text-align:center;white-space:nowrap}
+.mxpanscale small{display:block;color:#727b89;font-size:8px;margin-top:3px}
+.mxpanplot{position:relative;height:100%}
+.mxpanreadout{position:absolute;left:0;right:0;top:13px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:#d5d8df}
+.mxpanrail{position:absolute;top:39px;left:0;right:0;height:7px;background:#292d34;border:1px solid #434751;border-radius:2px}
+.mxpanfill{position:absolute;top:0;bottom:0;border-radius:1px}
+.mxpanthumb{position:absolute;top:50%;width:10px;height:16px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.55);border-radius:2px;box-shadow:0 1px 4px #101114}
+.mxfooter{padding:11px 13px;background:#1e2126;display:flex;align-items:center;gap:15px;font-size:10px;color:#969eab}
+.mxselected{background:#2a2e35}
+.mxgain{position:relative;padding:0 13px;background:#202329}
+.mxgainscale{position:absolute;left:13px;right:13px;bottom:6px;height:21px}
+.mxgainscale span{position:absolute;transform:translateX(-50%);font-size:8px;color:#aeb4bf;white-space:nowrap;text-align:center}
+.mxgainplot{position:relative;height:100%}
+.mxgainreadouts{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:space-between;gap:5px;align-items:center;font-variant-numeric:tabular-nums}
+.mxgainvalue{padding:2px 3px;background:#202329;color:#d5d8df;white-space:nowrap;font-size:10px}
+.mxgainvalue small{font-size:8px;color:#969da9;margin-right:3px}
+.mxgainrail{position:absolute;left:0;right:0;top:35px;height:12px;background:#17191d;border-radius:2px}
+.mxsegments{position:absolute;inset:0;display:flex;gap:2px}
+.mxsegments i{flex:1;border-radius:1px;background:var(--led);opacity:.14}
+.mxsegments.lit i{opacity:1}
+.mxsegments.lit{clip-path:inset(0 var(--cut) 0 0)}
+.mxrmsthumb{position:absolute;top:0;width:5px;height:12px;transform:translateX(-50%);border-radius:1px;box-shadow:0 0 3px #111}
+.mxpeakrail{position:absolute;top:55px;left:0;right:0;height:4px;background:#363b45;border-radius:2px}
+.mxpeakthumb{position:absolute;top:50%;width:5px;height:13px;border-radius:1px;background:#fff;box-shadow:0 0 4px #ffffff40;transform:translate(-50%,-50%)}
+.mxpeakthumb:before{content:"";position:absolute;left:1px;top:-10px;height:10px;width:2px;background:inherit}
+
+/* ---- additions specified in planning/03-ui-design.md ---- */
+.mxtrack .txt{min-width:0;flex:1}
+.mxtrackname,.mxtracktype{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxchev{width:9px;font-size:14px;line-height:1;color:#aeb4bf;flex:none;margin:0 -4px 0 -3px}
+.mxcount{color:#747a85;font-weight:400;font-size:10px;margin-left:5px}
+.mxgrouprow .mxtrack{background:#1e2126}
+.mxgrouprow .mxtrack.mxselected{background:#2a2e35}
+.mxunset{color:#727b89}
+.mxchip{font-size:9px;font-weight:700;letter-spacing:1px;color:#141619;background:#e4f06e;border-radius:3px;padding:3px 6px}
+.mxstate{color:#959da9;font-size:10px}
+.mxstate.bad{color:#f95954}
+.mxname{color:#c5c9d2}
+.mxbtnicon{min-width:26px;text-align:center}
+.mxbtnicon.off{opacity:.4}
+.mxnotice{display:flex;align-items:center;gap:12px;padding:7px 13px;background:#262a31;border-bottom:1px solid #373a40;color:#c5c9d2}
+.mxnotice .dot{width:6px;height:6px;border-radius:50%;background:#75acef}
+.mxnotice.warn .dot{background:#d4bc4f}
+.mxmenu{position:absolute;z-index:40;min-width:186px;background:#282c33;border:1px solid #555d69;border-radius:5px;box-shadow:0 5px 20px #0009;padding:4px 0;color:#d5d8df}
+.mxmenu div{padding:6px 12px;display:flex;justify-content:space-between;gap:18px;white-space:nowrap}
+.mxmenu div.hov{background:#353a43}
+.mxmenu div.dis{color:#6c7380}
+.mxmenu div.danger{color:#f95954}
+.mxmenu hr{border:0;border-top:1px solid #3e4149;margin:4px 0}
+.mxmenu kbd{font:9px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#858c98}
+.mxpop{background:#282c33;border:1px solid #555d69;border-radius:5px;box-shadow:0 5px 20px #0009;padding:10px;width:196px;font-size:11px}
+.mxswatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 10px}
+.mxswatches i{height:22px;border-radius:3px;border:1px solid #0006}
+.mxswatches i.on{outline:1px solid #fff;outline-offset:1px}
+.mxfield{display:block;width:100%;margin-top:5px;padding:7px 6px;background:#191c21;border:1px solid #535b68;color:#e9ecf2;border-radius:3px;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.mxactions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.mxfebtn{font:10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#353a43;border:1px solid #4c535f;border-radius:3px;color:#e0e3e8;padding:5px 9px}
+.mxfebtn.pri{background:#4b5360}
+.mxdropline{position:absolute;left:0;right:0;height:2px;background:#75acef;z-index:6}
+.mxdropinto{outline:1px solid #75acef;outline-offset:-1px}
+.mxdragging{opacity:.5}
+.mxghost{position:absolute;z-index:50;background:#30353d;border:1px solid #525966;border-radius:3px;padding:5px 9px;color:#fff;font-size:11px;box-shadow:0 2px 8px #0008;white-space:nowrap}
+.mxtoast{display:inline-flex;gap:14px;align-items:center;background:#30353d;border:1px solid #525966;border-radius:5px;padding:8px 12px;box-shadow:0 4px 14px #0008}
+.mxtoast u{color:#75acef;text-decoration:none;font-weight:600}
+/* derived (aggregate) style: outline only */
+.mxband.derived{background:color-mix(in srgb,var(--c) 24%,transparent)!important;border:1px solid var(--c)}
+.mxband.under{background:transparent!important;border:1px solid var(--c);height:11px;top:0;opacity:.75}
+.mxpanrange{position:absolute;top:-1px;bottom:-1px;border:1px solid #d5d8df;border-radius:2px;background:#ffffff14}
+.mxhollow{background:transparent!important;border:1px solid #d5d8df;box-shadow:none!important}
+.mxhollow:before{display:none}
+/* project list */
+.pl{padding:26px 28px 18px;min-height:420px}
+.pl h1{font-size:16px;margin:0;color:#f1f2f5;font-weight:600}
+.plhead{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.pllist{border:1px solid #373a40;border-radius:6px;overflow:hidden}
+.plrow{display:grid;grid-template-columns:1fr 110px 150px 30px;align-items:center;padding:11px 14px;background:#1c1f24;border-bottom:1px solid #2c3037;gap:10px}
+.plrow:last-child{border-bottom:0}
+.plrow.hov{background:#23272d}
+.plrow .n{font-size:12px;font-weight:600;color:#e9ebf0}
+.plrow .m{color:#858c98;font-size:10px}
+.plrow.bad .n{color:#858c98;font-weight:400}
+.plrow.bad .m{color:#f95954}
+.plsec{font-size:9px;letter-spacing:1px;color:#8d929d;margin:18px 0 7px}
+.plfoot{margin-top:16px;color:#727b89;font-size:10px}
+.plempty{border:1px dashed #424650;border-radius:6px;padding:44px 20px;text-align:center;color:#969eab}
+.plempty .b{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.empty{padding:38px 20px;text-align:center;color:#969eab;background:#1c1f24;border-bottom:1px solid #363a41}
+.empty .b{display:flex;gap:8px;justify-content:center;margin-top:12px}
+</style>
+</head>
+<body>
+<h1 class="sheet-title">Mix Looky — supplementary mockups</h1>
+<p class="sheet-note">Static boards for the surfaces the Mix Map v7 reference did not design. They reuse the v7 stylesheet unchanged and add only what <code>planning/03-ui-design.md</code> specifies. Nothing here is interactive; the v7 HTML in <code>planning/reference/mix-map-v7/</code> remains the interaction reference. Where a board and a spec disagree, the spec wins.</p>
+
+<section class="board"><h2><b>1</b>Workstation with nested groups</h2>
+<p class="cap">The renamed app bar with editable tempo and meter, the save state and project menu, the reduced toolbar with undo and redo, an expanded group, a collapsed group with its hidden-track count, a nested row with its track menu open, and a new track whose levels are unset.</p>
+<div class="frame"><div class="mx w1440" id="b1"></div></div></section>
+
+<section class="board"><h2><b>2</b>Track cell details</h2>
+<p class="cap">Left: the colour popover opened from the track menu. Right: a long name truncating inside the fixed 155 px column at the deepest nesting level, and the delete toast.</p>
+<div class="flexrow" id="b2"></div></section>
+
+<section class="board"><h2><b>3</b>Drag to reorder and nest</h2>
+<p class="cap">The dragged row dims in place and a ghost follows the pointer. Left: an insertion line between siblings, indented to the target's depth. Middle: dropping onto the middle of a group outlines the group's track cell. Right: an illegal target shows no indicator.</p>
+<div class="flexrow" id="b3"></div></section>
+
+<section class="board"><h2><b>4</b>Unset levels</h2>
+<p class="cap">RMS and Peak can each be unset. An unset value shows a dash, no handle, and no lit segments, so it cannot be read as −48 dBFS.</p>
+<div class="flexrow" id="b4"></div></section>
+
+<section class="board"><h2><b>5</b>Group aggregation candidates <span class="tag" style="margin-left:8px">open decision OQ-1</span></h2>
+<p class="cap">The same Drums group (Kick, Snare / Clap, Hi-hats) under each candidate. Derived values use the outline-only style so they are never mistaken for typed values. In these boards the derived frequency value is the envelope of the children, pan is the left-to-right range, RMS is a power sum and Peak is the largest child peak; each of those is itself an open choice.</p>
+<div id="b5"></div></section>
+
+<section class="board"><h2><b>6</b>Project list</h2>
+<p class="cap">The start screen on a test instance: recent projects, an unreadable file left in place with its reason, the pinned sample, and the data-directory footer. Right: the first-run empty state.</p>
+<div class="flexrow" id="b6"></div></section>
+
+<section class="board"><h2><b>7</b>Save states, notice bars, and the empty project</h2>
+<p class="cap">The five save states as they appear at the right of the app bar, the two persistent notice bars, and a project with no tracks.</p>
+<div id="b7"></div></section>
+
+<script>
+'use strict';
+const lanes=[["Signal","#FFFFFF"],["Dist","#B815CD"],["Sat","#F95954"],["Ovd","#E4F06E"],["Reverb","#75ACEF"],["Delay","#4D0F89"]];
+const pos=f=>100*Math.log(f/20)/Math.log(1000);
+const oct=Array.from({length:10},(_,i)=>32.7031956626*Math.pow(2,i));
+const ticks=Array.from({length:11},(_,i)=>i*10-50);
+const gainTicks=Array.from({length:9},(_,i)=>-48+i*6);
+const gpos=v=>(v+48)/48*100;
+const db=v=>v==null?'<span class="mxunset">—</span>':Number(v).toFixed(1);
+const red=[112,16,23],green=[16,97,44];
+function panColor(p){const end=p<0?red:green,a=Math.abs(p)/50;return 'rgb('+end.map(c=>Math.round(255+(c-255)*a)).join(',')+')';}
+function panLabel(p){return p===0?'C / 0':p<0?'L / '+p:'R / +'+p;}
+function ledColor(v){return v>=-4?'#d64d48':v>=-12?'#d4bc4f':'#6bb16c'}
+function segments(){return Array.from({length:24},(_,i)=>`<i style="--led:${ledColor(-48+i*2)}"></i>`).join("")}
+
+// Sample data. Depth and kind drive the track cell; d* fields are derived (aggregate) values.
+const T={
+ drums:{name:"Drums",type:"DRUM BUS",c:"#ca7770",kind:"group",b:[[40,16000],[100,3500],[60,9000],null,[150,12000],null],pan:0,rms:-13.8,peak:-5.0},
+ kick:{name:"Kick",type:"DRUMS",c:"#ca7770",b:[[38,220],[110,350],[50,160],null,[120,450],null],pan:0,peak:-6.2,rms:-15.4},
+ snare:{name:"Snare / Clap",type:"DRUMS",c:"#b9a76c",b:[[170,10500],[800,3400],[350,2700],null,[550,8100],null],pan:-4,peak:-10.1,rms:-22.8},
+ hats:{name:"Hi-hats",type:"DRUMS",c:"#80ad91",b:[[3200,17000],null,[4500,10000],null,[5500,14500],null],pan:22,peak:-16.8,rms:-28.5},
+ bass:{name:"Bass",type:"LOW END",c:"#bc9a63",b:[[40,950],null,[80,450],[230,1100],null,null],pan:0,peak:-9.3,rms:-17.2},
+ synths:{name:"Synths",type:"HARMONY",c:"#729abf",kind:"group",b:[[140,12000],null,[250,2400],null,[380,11000],[600,7400]],pan:-6,peak:-8.9,rms:-17.5},
+ vox:{name:"Vocals",type:"VOCALS",c:"#c27c9b",kind:"group",b:[[180,14500],null,[500,4000],null,[400,9600],[900,6800]],pan:0,peak:-10.0,rms:-19.0},
+ chops:{name:"Vocal chops",type:"VOCALS",c:"#c27c9b",b:[[180,14500],null,[500,4000],null,[400,9600],[900,6800]],pan:-12,peak:-11.2,rms:-21.3},
+ fresh:{name:"New track",type:"",c:"#9fb06f",b:[null,null,null,null,null,null],pan:0,peak:null,rms:null}
+};
+// Aggregate of kick + snare + hats, as drawn on board 5.
+const AGG={b:[[38,17000],[110,3400],[50,10000],null,[120,14500],null],panRange:[-4,22],rms:-14.5,peak:-6.2};
+
+function trackCell(t,o){
+ const d=o.depth||0, grp=t.kind==="group";
+ const chev=grp?`<span class="mxchev">${o.collapsed?"▸":"▾"}</span>`:"";
+ const count=o.collapsed?`<span class="mxcount">+${o.collapsed}</span>`:"";
+ return `<div class="mxtrack ${o.selected?'mxselected':''} ${o.dropInto?'mxdropinto':''}" style="padding-left:${14+d*10}px"><span class="mxtrackcolor" style="background:${t.c}"></span><span class="mxtracknum">${o.num||"01"}</span>${chev}<div class="txt"><div class="mxtrackname">${o.rename?`<span style="background:#191c21;outline:1px solid #75acef;padding:2px 3px;border-radius:2px">${t.name}</span>`:t.name}${count}</div><div class="mxtracktype">${t.type||"&nbsp;"}</div></div><span class="mxmini">⋮</span>${o.extra||""}</div>`;
+}
+function freqCell(t,o){
+ const band=(b,j,cls)=>b?`<div class="mxband ${cls||''}" style="left:${pos(b[0])}%;width:${pos(b[1])-pos(b[0])}%;background:${lanes[j][1]};--c:${lanes[j][1]}"></div>`:"";
+ return `<div class="mxfreq"><div>${lanes.map(l=>`<div class="mxflabel">${l[0]}</div>`).join("")}</div><div class="mxplot">${oct.map(f=>`<div class="mxguide" style="left:${pos(f)}%"></div>`).join("")}${lanes.map((l,j)=>`<div class="mxflane">${o.under?band(o.under.b[j],j,'under'):''}${o.derived?band(o.derived.b[j],j,'derived'):band(t.b[j],j)}</div>`).join("")}</div></div>`;
+}
+function panCell(t,o){
+ const grid=`<div class="mxpangrid">${ticks.map(p=>`<span class="mxpanmark ${p===0?'center':''}" style="left:${p+50}%"></span>`).join("")}</div>`;
+ const range=r=>`<span class="mxpanrange" style="left:${r[0]+50}%;width:${r[1]-r[0]}%"></span>`;
+ if(o.derived){const r=o.derived.panRange;return `<div class="mxlevels">${grid}<div class="mxpanplot"><div class="mxpanreadout">L ${Math.abs(r[0])} – R ${r[1]}</div><div class="mxpanrail">${range(r)}</div></div></div>`;}
+ const p=t.pan;
+ return `<div class="mxlevels">${grid}<div class="mxpanplot"><div class="mxpanreadout">${panLabel(p)}</div><div class="mxpanrail">${o.under?range(o.under.panRange):''}<span class="mxpanfill" style="left:${Math.min(50,p+50)}%;width:${Math.abs(p)}%;background:linear-gradient(${p<0?'to left':'to right'},#ffffff,${panColor(p)})"></span><span class="mxpanthumb" style="left:${p+50}%;background:${panColor(p)}"></span></div></div></div>`;
+}
+function gainCell(t,o){
+ const src=o.derived||t, hollow=o.derived?'mxhollow':'';
+ const lit=src.rms==null?'':`<div class="mxsegments lit" style="--cut:${100-gpos(src.rms)}%;${o.derived?'opacity:.45':''}">${segments()}</div><span class="mxrmsthumb ${hollow}" style="left:${gpos(src.rms)}%;background:${ledColor(src.rms)}"></span>`;
+ const under=o.under?`<span class="mxrmsthumb mxhollow" style="left:${gpos(o.under.rms)}%"></span>`:'';
+ const underP=o.under?`<span class="mxpeakthumb mxhollow" style="left:${gpos(o.under.peak)}%"></span>`:'';
+ const peak=src.peak==null?'':`<span class="mxpeakthumb ${hollow}" style="left:${gpos(src.peak)}%"></span>`;
+ return `<div class="mxgain"><div class="mxpangrid">${gainTicks.map(v=>`<span class="mxpanmark" style="left:${gpos(v)}%"></span>`).join("")}</div><div class="mxgainplot"><div class="mxgainreadouts"><span class="mxgainvalue"><small>RMS</small>${db(src.rms)}</span><span class="mxgainvalue"><small>PEAK</small>${db(src.peak)}</span></div><div class="mxgainrail"><div class="mxsegments">${segments()}</div>${lit}${under}</div><div class="mxpeakrail">${underP}${peak}</div></div></div>`;
+}
+function row(t,o){o=o||{};return `<div class="mxgrid mxrow ${t.kind==='group'?'mxgrouprow':''} ${o.dragging?'mxdragging':''}" style="position:relative">${o.dropLine?`<span class="mxdropline" style="${o.dropLine}"></span>`:''}${trackCell(t,o)}${freqCell(t,o)}${panCell(t,o)}${gainCell(t,o)}</div>`;}
+function header(sub){return `<div class="mxgrid mxheader"><div class="mxheadcell"><div class="mxlabel">TRACKS</div><div class="mxsub">${sub}</div><div class="mxsub">Name · color · order</div></div><div class="mxheadcell"><div class="mxlabel">FREQUENCY OCCUPANCY <span style="font-size:9px;color:#949baa;letter-spacing:0;font-weight:400"> / Hz · Octave</span></div><div class="mxfticks">${oct.map((f,i)=>`<span style="left:${pos(f)}%">C${i+1}<small>${f>=1000?(f/1000).toFixed(1)+'k':Math.round(f)}</small></span>`).join("")}</div></div><div class="mxheadcell"><div class="mxlabel">SOUNDSTAGE</div><div class="mxsub">PAN / Stereo position</div><div class="mxpanscale">${ticks.map(p=>`<span style="left:${p+50}%">${p>0?'+'+p:p}${p===-50?'<small>L</small>':p===0?'<small>C</small>':p===50?'<small>R</small>':''}</span>`).join("")}</div></div><div class="mxheadcell"><div class="mxlabel">GAIN STAGE</div><div class="mxsub">RMS · Peak / dBFS</div><div class="mxgainscale">${gainTicks.map(v=>`<span style="left:${gpos(v)}%">${v}</span>`).join("")}</div></div></div>`;}
+function bar(o){o=o||{};return `<div class="mxbar"><span class="mxbrand">MIX LOOKY</span>${o.test?'<span class="mxchip">TEST INSTANCE</span>':''}<span class="mxsep"></span><div><div class="mxsmall">TEMPO · BPM</div><div class="mxvalue">${o.bpm||'120.00'}</div></div><div><div class="mxsmall">METER</div><div class="mxvalue">4/4</div></div><span class="mxsep"></span><span class="mxtab">▤ &nbsp; Frequency map</span><span class="mxsp"></span><span class="mxname">${o.name||'Late Night Session'}</span><span class="mxstate ${o.bad?'bad':''}">${o.state||'Saved'}</span><span class="mxctl">Project ▾</span></div>`;}
+function tool(o){o=o||{};return `<div class="mxtool"><span class="mxctl">＋ Add track</span><span class="mxctl">＋ Add group</span><span class="mxsep"></span><span class="mxctl mxbtnicon ${o.noUndo?'off':''}">↶</span><span class="mxctl mxbtnicon off">↷</span><span class="mxsp"></span></div>`;}
+const footer=`<div class="mxfooter"><span class="mxsp"></span><span style="white-space:nowrap">Manual entry · No DAW connection</span></div><div style="height:4px;background:#141619"></div>`;
+const menu=`<div class="mxmenu" style="left:128px;top:46px"><div>Rename <kbd>F2</kbd></div><div>Classification…</div><div class="hov">Colour…</div><div>Duplicate <kbd>Ctrl+D</kbd></div><hr><div>Move up <kbd>Alt+↑</kbd></div><div class="dis">Move down <kbd>Alt+↓</kbd></div><div>Move into group <span>▸</span></div><div>Move out of group <kbd>Alt+←</kbd></div><hr><div class="danger">Delete <kbd>Del</kbd></div></div>`;
+const $=id=>document.getElementById(id);
+
+// Board 1
+$("b1").innerHTML=bar()+tool()+header("6 sounds · 3 groups")+
+ row(T.drums,{num:"01"})+row(T.kick,{num:"02",depth:1})+row(T.snare,{num:"03",depth:1,selected:true,extra:menu})+row(T.hats,{num:"04",depth:1})+
+ row(T.bass,{num:"05"})+row(T.synths,{num:"06",collapsed:2})+
+ row(T.vox,{num:"09"})+row(T.chops,{num:"10",depth:1})+
+ row(T.fresh,{num:"11",rename:true})+footer;
+
+// Board 2
+const pal=["#ca7770","#bc9a63","#b9a76c","#80ad91","#729abf","#ac8cc6","#c27c9b","#6aa8ae","#9fb06f","#7f93c9","#c9906a","#8c9aa8"];
+$("b2").innerHTML=`<div><div class="mxpop mx" style="overflow:visible"><div style="font-weight:600">Vocal chops <span style="font-weight:400;color:#939ba8;font-size:9px">/ colour</span></div><div class="mxswatches">${pal.map((c,i)=>`<i style="background:${c}" class="${i===6?'on':''}"></i>`).join("")}</div><label style="font-size:9px;color:#a5adba">Hex<input class="mxfield" value="#c27c9b"></label><div class="mxactions"><span class="mxfebtn">Cancel</span><span class="mxfebtn pri">Apply</span></div></div><div class="note">12 default swatches plus any hex value. Changing a track colour never changes the six dimension colours.</div></div>
+<div><div class="mx" style="width:155px">${trackCell({name:"Background vocal stack (doubled)",type:"VOCALS · HARMONY LAYER",c:"#ac8cc6"},{num:"12",depth:2}).replace('class="mxtrack','style="height:82px" class="mxtrack')}</div><div class="note">Depth 2, the deepest level. Name and classification truncate with an ellipsis; the full text is the accessible name.</div></div>
+<div><div class="mx" style="border:0;background:transparent;overflow:visible"><span class="mxtoast">Deleted “Drums” and 3 tracks <u>Undo</u></span></div><div class="note">Delete has no confirmation dialog. The toast stays 8 seconds; Undo is the same operation as Ctrl+Z.</div></div>`;
+
+// Board 3
+const mini=rows=>`<div class="mx" style="width:155px;overflow:visible;position:relative">${rows}</div>`;
+const tc=(t,o)=>`<div style="height:82px;display:grid;position:relative;border-bottom:1px solid #363a41" class="${o.dragging?'mxdragging':''} ${t.kind==='group'?'mxgrouprow':''}">${o.dropLine?`<span class="mxdropline" style="${o.dropLine}"></span>`:''}${trackCell(t,o)}</div>`;
+$("b3").innerHTML=`<div>${mini(tc(T.drums,{num:"01"})+tc(T.kick,{num:"02",depth:1})+tc(T.snare,{num:"03",depth:1,dropLine:"top:-1px;left:14px"})+tc(T.hats,{num:"04",depth:1,dragging:true})+`<span class="mxghost" style="left:96px;top:150px">Hi-hats</span>`)}<div class="note">Insert before Snare / Clap, as a sibling inside Drums.</div></div>
+<div>${mini(tc(T.drums,{num:"01",dropInto:true})+tc(T.kick,{num:"02",depth:1})+tc(T.bass,{num:"03",dragging:true})+`<span class="mxghost" style="left:96px;top:36px">Bass</span>`)}<div class="note">Drop into Drums: Bass becomes its last child.</div></div>
+<div>${mini(tc(T.drums,{num:"01",dragging:true})+tc(T.kick,{num:"02",depth:1,dragging:true})+tc(T.bass,{num:"03"})+`<span class="mxghost" style="left:96px;top:110px;border-color:#f95954">Drums · 1 track</span>`)}<div class="note">Illegal target (a group into itself): no indicator, not-allowed cursor.</div></div>`;
+
+// Board 4
+const g=(t,cap)=>`<div><div class="mx" style="width:180px"><div style="height:82px;display:grid">${gainCell(t,{})}</div></div><div class="note" style="max-width:180px">${cap}</div></div>`;
+$("b4").innerHTML=g({rms:null,peak:null},"Both unset: a new track.")+g({rms:-18.4,peak:null},"RMS set, Peak unset. RMS may go up to 0.")+g({rms:null,peak:-7.5},"Peak set, RMS unset. Peak may go down to −48.")+g({rms:-18.4,peak:-7.5},"Both set (v7 rendering, unchanged).");
+
+// Board 5
+const kids=row(T.kick,{num:"02",depth:1})+row(T.snare,{num:"03",depth:1})+row(T.hats,{num:"04",depth:1});
+const cand=(letter,title,text,grp)=>`<div style="margin-bottom:26px"><div style="margin:0 0 8px"><span class="tag">${letter}</span><b>${title}</b> <span style="color:#969eab">— ${text}</span></div><div class="frame"><div class="mx w1440">${header("3 sounds · 1 group")}${grp}${kids}</div></div></div>`;
+$("b5").innerHTML=
+ cand("A","Manual","the group row shows only what was typed for it. Nothing is derived. This is the prototype's behaviour until OQ-1 is answered.",row(T.drums,{num:"01"}))+
+ cand("B","Derived","the group row shows only the aggregate of its children, in the outline style, and is read-only while it has children.",row(T.drums,{num:"01",derived:AGG}))+
+ cand("C","Manual with derived underlay","typed values as normal, with the aggregate outlined behind them, so drift between the two is visible.",row(T.drums,{num:"01",under:AGG}));
+
+// Board 6
+const plrow=(n,tr,when,cls)=>`<div class="plrow ${cls||''}"><span class="n">${n}</span><span class="m">${tr}</span><span class="m">${when}</span><span class="mxmini">⋮</span></div>`;
+$("b6").innerHTML=`<div><div class="mx w760"><div class="mxbar"><span class="mxbrand">MIX LOOKY</span><span class="mxchip">TEST INSTANCE</span><span class="mxsp"></span></div><div class="pl"><div class="plhead"><h1>Projects</h1><span class="mxsp"></span><span class="mxctl">Import…</span><span class="mxctl" style="background:#4b5360;color:#fff">＋ New project</span></div>
+<div class="pllist">${plrow('Late Night Session <span class="mxctl" style="margin-left:10px;padding:2px 7px;font-weight:400">Continue</span>','11 tracks','Edited 4 minutes ago','hov')}${plrow('Ember — single mix v3','24 tracks','Edited yesterday')}${plrow('Untitled mix 2','0 tracks','Edited 12 Nov')}${plrow('3f2a9c1e-….json','Can’t be read','tracks[3].bands.signal: upper bound must be greater than lower bound','bad')}</div>
+<div class="plsec">SAMPLE</div><div class="pllist">${plrow('Sample mix','8 tracks','Changes aren’t kept')}</div>
+<div class="plfoot">Projects are stored in C:\\Users\\you\\AppData\\Roaming\\MixLooky-test</div></div></div></div>
+<div><div class="mx" style="width:520px"><div class="mxbar"><span class="mxbrand">MIX LOOKY</span><span class="mxsp"></span></div><div class="pl" style="min-height:0"><div class="plhead"><h1>Projects</h1></div><div class="plempty">No projects yet.<div class="b"><span class="mxctl" style="background:#4b5360;color:#fff">＋ New project</span><span class="mxctl">Import…</span><span class="mxctl">Open the sample</span></div></div><div class="plfoot">Projects are stored in C:\\Users\\you\\AppData\\Roaming\\MixLooky</div></div></div><div class="note">First run on a production instance: no chip.</div></div>`;
+
+// Board 7
+const strip=(o,cap)=>`<div style="margin-bottom:10px"><div class="mx" style="width:900px">${bar(o)}</div><div class="note" style="margin:4px 0 0">${cap}</div></div>`;
+$("b7").innerHTML=strip({state:"Saved"},"Saved.")+strip({state:"Saving…"},"Shown only when a save takes longer than 400 ms.")+strip({state:"Not saved — <u>Retry</u>",bad:true},"Save failed. Editing continues; Retry is a button.")+
+`<div style="margin:18px 0 10px"><div class="mx" style="width:900px">${bar({state:"Changed elsewhere",bad:true})}${tool()}<div class="mxnotice warn"><span class="dot"></span>This project was changed in another window.<span class="mxsp"></span><span class="mxctl">Reload theirs</span><span class="mxctl">Keep mine</span></div></div><div class="note" style="margin:4px 0 0">Conflict: autosave stops until one option is chosen.</div></div>
+<div style="margin:18px 0 10px"><div class="mx" style="width:900px">${bar({state:"Sample — not saved",name:"Sample mix"})}${tool({noUndo:true})}<div class="mxnotice"><span class="dot"></span>You’re exploring the sample. Changes aren’t kept.<span class="mxsp"></span><span class="mxctl">Save as my project</span></div></div><div class="note" style="margin:4px 0 0">Sample project.</div></div>
+<div style="margin:18px 0 10px"><div class="frame"><div class="mx w1440">${bar({name:"Untitled mix",state:"Saved"})}${tool({noUndo:true})}${header("No tracks yet")}<div class="empty">This project has no tracks.<div class="b"><span class="mxctl">＋ Add track</span><span class="mxctl">＋ Add group</span></div></div>${footer}</div></div><div class="note" style="margin:4px 0 0">Empty project: headers and rulers stay; no phantom rows.</div></div>`;
+</script>
+</body>
+</html>
