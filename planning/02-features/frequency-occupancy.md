@@ -84,9 +84,10 @@ double-click target gets in the way.
 
 ### 2.10 Group rows
 
-Group rows have the same six lanes and the same interactions as sound rows. How a group's
-lanes relate to its children's is the aggregation question; see
-[tracks-and-groups](tracks-and-groups.md) §6.
+Group rows have the same six lanes, but nothing in them is editable. Each lane shows the
+union of the bands of the sounds inside the group, as one or more read-only segments in the
+derived style; see [tracks-and-groups](tracks-and-groups.md) §7. Every interaction in this
+file applies to sound rows only.
 
 ## 3. Acceptance criteria
 

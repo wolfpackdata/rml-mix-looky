@@ -7,7 +7,10 @@ introduced except the two called out in §2 and §4.4.
 **Mockups:** [`mockups/mix-looky-additions.html`](mockups/mix-looky-additions.html) (open
 it in a browser; it is self-contained) and a full-page render,
 [`mockups/mix-looky-additions-preview.png`](mockups/mix-looky-additions-preview.png).
-Board numbers below refer to that page. The mockups are static; they copy the v7
+Board numbers below refer to that page. Boards 1 to 3 were drawn before group rows became
+derived (D-024): they show typed-looking values on group rows. Board 5, candidate B, is the
+correct picture of a group row; the others are to be redrawn when the design is next
+iterated. The mockups are static; they copy the v7
 stylesheet unchanged and add only the classes described here.
 
 | Board | Shows | Spec |
@@ -16,7 +19,7 @@ stylesheet unchanged and add only the classes described here.
 | 2 | Colour popover, truncation at depth 2, delete toast | §4 |
 | 3 | Drag indicators | §5 |
 | 4 | Unset level states | [soundstage-and-gain-stage](02-features/soundstage-and-gain-stage.md) §4 |
-| 5 | Aggregation candidates A, B, C | [tracks-and-groups](02-features/tracks-and-groups.md) §7 |
+| 5 | Derived group rows: the chosen model and the two candidates not chosen | [tracks-and-groups](02-features/tracks-and-groups.md) §7 |
 | 6 | Project list and its empty state | §6 |
 | 7 | Save states, notice bars, empty project | §3, §7 |
 
@@ -40,10 +43,10 @@ Left to right (board 1):
 | Separator | v7 |
 | Tempo, Meter | v7 styles. No `↕` glyph. Hover: value gets a 1 px `#424650` underline to signal editability. Editing: the value becomes a field styled like the v7 numeric editor input. |
 | Separator | v7 |
-| Section label | v7 tab style, text `▤  Frequency map` (working label, OQ-2). |
+| Section label | v7 tab style, text `▤  Frequency map` (D-031). |
 | Spacer | |
 | Project name | 11 px, `#c5c9d2`. Hover underline as above. Max width 280 px, ellipsis. |
-| Save state | 10 px, `#959da9`; failed and conflict states in `#f95954`. `Retry` is underlined. Fixed min-width 110 px, right-aligned, so the bar does not shift as the text changes. |
+| Save state | 10 px, `#959da9`; failed, conflict, and deleted states in `#f95954`. `Retry` is underlined. Fixed min-width 110 px, right-aligned, so the bar does not shift as the text changes. |
 | Project menu | v7 common button, text `Project ▾`. |
 
 ## 3. Toolbar and notice bars
@@ -53,8 +56,9 @@ redo are v7 common buttons, 26 px minimum width, 40% opacity when disabled.
 
 Notice bar (board 7): full width directly under the toolbar, background `#262a31`, bottom
 border `#373a40`, padding 7 13, 11 px text `#c5c9d2`. A 6 px dot at the left: `#75acef` for
-information (sample), `#d4bc4f` for attention (conflict). Actions are v7 common buttons at
-the right. At most one bar shows; conflict outranks sample.
+information (sample), `#d4bc4f` for attention (conflict, deleted elsewhere). Actions are v7
+common buttons at the right. At most one bar shows; deleted outranks conflict, which
+outranks sample.
 
 ## 4. Track cell
 
@@ -75,8 +79,9 @@ The 155 px column and 82 px row are unchanged. Inside the cell, left to right:
 
 Group rows use track-cell background `#1e2126` (the footer token) instead of `#21242a`, so
 groups read as headers at a glance without a new colour. Selected still wins: `#2a2e35`.
-Only the track cell changes; the other three cells of a group row are identical to a sound
-row's.
+Only the track cell's background changes. The other three cells keep the sound-row
+geometry and rulers, but everything drawn in them is in the derived style (§4.6) and none of
+it is interactive: no hover outline, no resize cursor, no handles, default cursor.
 
 Truncated text is exposed in full through the accessible name and a tooltip on the name.
 
@@ -116,6 +121,33 @@ are new and chosen in the same subdued range:
 Board 2. Bottom centre of the viewport, 24 px from the bottom. Surface `#30353d`, border
 `#525966`, radius 5, padding 8 12, 11 px text; the action (`Undo`) in `#75acef`, 600.
 
+### 4.6 Derived values on group rows
+
+Board 5, candidate B. Rules are in
+[tracks-and-groups](02-features/tracks-and-groups.md) §7.
+
+| Value | Rendering |
+|---|---|
+| Band segment | Same geometry as a typed band. 1 px outline in the dimension colour, fill `color-mix(in srgb, <dimension colour> 24%, transparent)`, no handles. A lane may hold several. |
+| Pan range | A hollow bar on the rail from the leftmost to the rightmost value: 1 px `#aeb4bf` outline, no fill, rail height. Equal values: one hollow marker. Readout `L30 – R15` in the v7 readout style. |
+| RMS | Segments unlit; a hollow marker (1 px `#aeb4bf` outline) at the value. Readout prefixed `≈ `. Above 0 dBFS the marker sits at the top of the scale and the readout is in `#f95954`. |
+| Peak | Hollow marker and stem (1 px white outline, no fill). Readout prefixed `≥ `. |
+| Unset because a descendant is unset | Readout `—`, as on a sound. |
+| Empty group | Lanes, pan cell, and gain cell drawn with their rails and rulers and nothing else: no markers, no readouts, no dash. |
+
+### 4.7 Confirmation dialogs
+
+Three, all the same small modal on the band-editor surface, 320 px wide: one line of 12 px
+text, an optional second line in `#959da9`, and two buttons right-aligned. `Cancel` has
+default focus and Escape cancels. The confirming button uses the destructive text colour
+`#f95954`.
+
+| Trigger | Text | Confirm button |
+|---|---|---|
+| Delete a group with children | `Delete "Drums" and its 4 tracks?` | `Delete` |
+| Delete a project | `Delete "Name"?` / `You can restore it from Recently deleted.` | `Delete` |
+| Delete forever | `Delete "Name" forever?` / `This can't be undone.` | `Delete forever` |
+
 ## 5. Drag indicators
 
 Board 3.
@@ -144,8 +176,17 @@ workstation, under an app bar that carries only the brand (and the test chip).
   edited, `⋮`. The most recent project carries an inline `Continue` button.
 - Unreadable file: name in `#858c98` regular weight, reason in `#f95954`.
 - `SAMPLE` section label in the v7 small-caps metadata style, then the sample row.
-- Footer line: 10 px, `#727b89`.
+- Footer line: 10 px, `#727b89`. When the trash is not empty it ends with a
+  `Recently deleted (N)` link in `#75acef`.
 - Empty state: dashed 1 px `#424650` box with one line of text and three buttons.
+
+### 6.1 Recently deleted
+
+Not drawn on a board yet. Same column and list styling as the project list. Heading
+`Recently deleted`, with a `← Projects` link at the left of the heading row. Row columns:
+name (12 px, 600), track count, `Deleted <relative time>`, then `Restore` (common button)
+and `Delete forever` (common button, text `#f95954`). Empty state: the dashed box with
+`Nothing has been deleted.` and no buttons.
 
 ## 7. Empty project
 
@@ -169,10 +210,10 @@ absolute positioning and its hard-coded offset for the last two rows.
 | 1 | Brand text | Product name | D-006 |
 | 2 | Time zoom, Fit, Track height, Cursor removed | Nothing to control | D-005 |
 | 3 | `Save project` replaced by save state and menu | Autosave | D-004 |
-| 4 | Tab relabelled | No arrangement view exists | D-005, OQ-2 |
+| 4 | Tab relabelled | No arrangement view exists | D-005, D-031 |
 | 5 | Undo and redo buttons added | New feature | D-007 |
 | 6 | Unset level rendering | New state | D-008 |
-| 7 | Group rows: indent, chevron, darker cell | Nesting | D-010 |
+| 7 | Group rows: indent, chevron, darker cell, derived read-only values | Nesting and aggregation | D-010, D-024 |
 | 8 | Sticky header | Long projects | D-018 |
 | 9 | Native tooltips on bands removed | They obstruct a small double-click target | — |
 | 10 | Tracks header subtitle wording | Counts sounds and groups separately | — |

@@ -9,9 +9,11 @@ spec §10.1 sketches track management but says nothing about nesting. Visuals ar
 - A **track** is a row. It is either a **sound** or a **group**.
 - A **group** can contain sounds and other groups. A sound contains nothing.
 - Depth is limited to three levels: a root row, a row inside a group, and a row inside a
-  group that is itself inside a group (`MAX_DEPTH = 2`, counting from 0). OQ-4 asks whether
-  that is enough.
-- A group is a full row with its own lanes, pan, and levels. An empty group is valid.
+  group that is itself inside a group (`MAX_DEPTH = 2`, counting from 0). The cap is final
+  for the prototype (D-030).
+- A group is a full row, but it holds no values of its own: its lanes, pan, and levels show
+  what is calculated from the sounds inside it and are read-only (§7). An empty group is
+  valid and its value cells are blank.
 - Exactly one track, or none, is **selected** at a time. Selection is view state. Clicking
   anywhere in a track cell selects that track. Multi-select is out of scope.
 
@@ -33,8 +35,8 @@ Placement, for both:
 - A collapsed group selected: inserted immediately after the group (and its hidden
   descendants) as its sibling.
 
-Defaults: empty classification, all six bands null, pan 0, RMS and Peak unset, colour taken
-from the default palette in [03-ui-design](../03-ui-design.md) §4.4 by cycling on the number
+Defaults: empty classification; for a sound, all six bands null, pan 0, RMS and Peak unset
+(a group has none of these); colour taken from the default palette in [03-ui-design](../03-ui-design.md) §4.4 by cycling on the number
 of existing tracks.
 
 After adding: the new track is selected, scrolled into view, and its name is in inline
@@ -50,21 +52,27 @@ on a selected track.
 |---|---|---|
 | Rename | all | Inline edit of the name. Enter commits, Escape cancels. Empty or whitespace-only is rejected (reverts). Max 80 characters. |
 | Classification… | all | Inline edit of the classification line. May be empty. Max 40 characters. Displayed upper-case; stored as typed. |
-| Colour… | all | Opens the colour popover: the 12 default swatches plus a hex field accepting `#rgb` or `#rrggbb`. Invalid hex blocks Apply. |
+| Colour… | all | Opens the colour popover: the 12 default swatches plus a hex field accepting `#rgb` or `#rrggbb`, in either case. On Apply, `#rgb` is expanded and the value lower-cased, so `#AbC` is stored as `#aabbcc`. Invalid hex blocks Apply. |
 | Duplicate | all | Copies the track (and, for a group, its whole subtree) with new IDs, inserted immediately after the original at the same level, named `<name> copy`. Refused with a message if it would exceed 500 tracks. |
 | Move up / Move down | all | Moves among siblings only. Disabled at the first / last sibling. |
 | Move into group ▸ | all | Submenu of groups this track may legally move into. |
 | Move out of group | nested tracks | Becomes the next sibling of its former parent. |
-| Ungroup | groups with children | Removes the group row; its children take its place at its level. The group's own bands, pan, and levels are discarded. |
+| Ungroup | groups with children | Removes the group row; its children take its place at its level. Nothing else is lost, because a group holds no values. |
 | Delete | sounds, empty groups | Removes the row. |
-| Delete group and N tracks | groups with children | Removes the group and every descendant. N is the descendant count. |
+| Delete group and N tracks | groups with children | After confirmation (below), removes the group and every descendant. N is the descendant count. |
 
 Double-clicking the name starts Rename; double-clicking the classification starts
 Classification.
 
-Delete and Ungroup have **no confirmation dialog**. Each is one undo step, and a toast
-appears for 8 seconds: `Deleted "Drums" and 4 tracks · Undo`. The toast's Undo is the same
-operation as `Ctrl+Z`.
+Deleting a sound or an empty group, and Ungroup, have **no confirmation dialog**. Deleting
+a group that has children asks first (D-015, revised): a modal dialog
+`Delete "Drums" and its 4 tracks?` with `Cancel` (default focus) and `Delete`. The keyboard
+`Delete` key follows the same rule.
+
+Every delete and ungroup is one undo step, and a toast appears for 8 seconds:
+`Deleted "Drums" and 4 tracks · Undo`. The toast's Undo is the same operation as `Ctrl+Z`.
+The toast is announced through the live region and its `Undo` button is reachable with
+`Alt+U` while it is showing, without moving focus out of the grid.
 
 ## 4. Reordering and nesting by drag
 
@@ -114,8 +122,8 @@ returns a `tracks` array that satisfies `validateTree`.
 
 - A group with children shows a disclosure chevron. Click it, or press `←` / `→` on the
   selected group, to collapse or expand.
-- A collapsed group hides all its descendants. The group row itself stays fully visible and
-  editable.
+- A collapsed group hides all its descendants. The group row itself stays fully visible,
+  and still shows the values calculated from the hidden rows.
 - Collapsed state is stored in the project (`view.collapsedGroupIds`) and saved by the
   normal autosave, but collapsing and expanding are **not** undo steps.
 - If the selected track becomes hidden by a collapse, selection moves to the collapsed
@@ -129,60 +137,51 @@ returns a `tracks` array that satisfies `validateTree`.
 - The Tracks header subtitle reads `<s> sounds · <g> groups`, with singular forms where
   needed, and `No tracks yet` for an empty project.
 
-## 7. Group aggregation — design slot, behaviour open (OQ-1)
+## 7. Group aggregation
 
-A group with children raises the question of what its own row shows. The Requester asked
-for aggregation to be part of the design and reserved the behaviour as an open decision.
-This section fixes everything that does not depend on that decision.
+Decided (D-024, which closed OQ-1): a group row is **derived**. It shows only what is
+calculated from the sounds inside it, and it is read-only.
 
-### 7.1 Fixed regardless of the decision
+### 7.1 Rules
 
-1. **Aggregates are derived, never stored.** A pure function
-   `aggregateGroup(group, descendants) -> GroupAggregate` in `shared/` computes them. No
-   schema change is needed for any candidate below.
-2. **A group always keeps its own stored values** in the file. Whether the UI lets the user
-   edit them while children exist is part of the decision.
-3. **Unset and null are "no data"**, never zero. A group whose descendants have no data in
-   a dimension has no aggregate in that dimension.
-4. **Rendering slot.** A derived value on a group row is drawn in a visually distinct
-   "derived" style so it can never be mistaken for a typed value: band outline only (1 px
-   in the dimension colour, no fill), pan as a hollow marker or a range bracket, levels as
-   hollow markers. The style is shown on mockup board 5.
-5. **Direct children or all descendants:** aggregates are computed over all descendant
-   *sounds*; intermediate groups contribute through their own sounds, not their own stored
-   values. (This is the only reading that stays consistent when a subgroup is collapsed.)
+1. **Derived, never stored.** A pure function
+   `aggregateGroup(descendantSounds) -> GroupAggregate` in `shared/` computes every value on
+   a group row. The file holds no values for a group
+   ([01-data-model](../01-data-model.md) §2.2).
+2. **Over all descendant sounds.** Sounds at any depth inside the group count equally. A
+   subgroup contributes through its sounds, so the result is the same whether the subgroup
+   is collapsed or expanded.
+3. **Always shown**, collapsed or expanded, and drawn in the PNG export.
+4. **Read-only.** A group's lanes, pan, and levels have no handles and open no editors.
+   Pointer and keyboard editing gestures on them do nothing. Each cell's accessible
+   description says `Calculated from N tracks`.
+5. **Empty is blank.** A group with no descendant sounds (no children, or only empty
+   subgroups) shows empty lanes, no pan marker, and no level readouts. It does not show the
+   unset dash, which means "not measured" on a sound.
+6. **Derived style.** Group values are drawn so they are never mistaken for typed ones:
+   bands as a 1 px outline in the dimension colour with a 24% fill, pan as a hollow bar,
+   levels as hollow markers. Mockup board 5.
 
-### 7.2 Prototype behaviour until OQ-1 is answered
+### 7.2 What each cell shows
 
-Candidate A below: groups are manual rows and nothing is derived. `aggregateGroup` and the
-derived rendering style are **not built** until the decision is made, so no speculative
-code ships.
-
-### 7.3 Candidates
-
-Mockup board 5 draws A, B, and C for the same group.
-
-| | Candidate | Group row shows | Group row editable? |
-|---|---|---|---|
-| A | **Manual** | Only what the engineer typed for the group. | Yes, always. |
-| B | **Derived** | Only the aggregate of its descendants, in the derived style. | No, while it has children; yes when empty. |
-| C | **Manual with derived underlay** | The typed values as normal, plus the aggregate drawn behind them in the derived style, so drift between the two is visible. | Yes, always. |
-
-A per-group switch between these is possible but multiplies states; it is listed as a
-sub-question rather than a candidate.
-
-### 7.4 What "aggregate" would compute — each needs a ruling
-
-| Dimension | Options | Note |
+| Cell | Calculation | Display |
 |---|---|---|
-| Frequency lanes | (i) envelope: lowest low to highest high across descendants, per dimension; (ii) true union, which can have gaps | (ii) conflicts with the one-band-per-lane rule and would need a multi-segment derived band. |
-| Pan | (i) a range bracket from the leftmost to the rightmost descendant; (ii) the mean; (iii) nothing | A mean of −30 and +30 reads "centre", which is misleading for a wide group. |
-| RMS | (i) power sum of descendants (assumes uncorrelated signals); (ii) the maximum; (iii) nothing | A power sum is an estimate, not a bus measurement. Any unset descendant makes the sum a lower bound. |
-| Peak | (i) the maximum of descendants; (ii) nothing | The true bus peak can exceed the largest child peak. |
-| Collapsed vs expanded | Show aggregates always, or only when collapsed | |
+| Frequency lane, per dimension | The **union** of the descendants' bands in that dimension. Bands that overlap or touch merge into one segment; a gap stays a gap. | One derived segment per merged range, so a lane can show several. The one-band-per-lane rule applies to typed bands on sounds only. A dimension no descendant uses is empty. |
+| Pan | The leftmost and rightmost descendant pan. | A hollow bar from one to the other on the pan rail; a single hollow marker if they are equal. Readout as a range, for example `L30 – R15`, or one value if equal. |
+| RMS | Power sum of the descendants: `10 · log10(Σ 10^(rms/10))`, rounded to 0.1. **Unset if any descendant sound has unset RMS.** | Hollow marker and a readout prefixed `≈`, for example `≈ −9.4`. It is an estimate that assumes uncorrelated signals, not a bus measurement. |
+| Peak | The largest descendant Peak. **Unset if any descendant sound has unset Peak.** | Hollow marker and a readout prefixed `≥`, for example `≥ −3.0`: the real bus peak can be higher. |
 
-The precise questions for the Requester are in
-[04-open-questions](../04-open-questions.md) OQ-1.
+A power sum can exceed 0 dBFS. The readout shows the calculated number (for example
+`≈ +1.8`) in the invalid colour, and the marker sits at the top of the scale.
+
+When a group's RMS or Peak is unset because a descendant is unset, the readout shows `—`
+and its accessible description names the count: `2 of 5 tracks have no RMS`.
+
+### 7.3 Not in the prototype
+
+Typed bus-level values on a group, a per-group choice of calculation, and any record of how
+levels were measured (D-028). A measured bus level has nowhere to be entered; that is the
+accepted cost of the derived model.
 
 ## 8. Acceptance criteria
 
@@ -192,14 +191,14 @@ The precise questions for the Requester are in
 | T02 | Add track with an expanded group selected | New track is the group's last child. |
 | T03 | Add group at the depth limit | Inserted as a sibling instead; file still validates. |
 | T04 | Rename to an empty string | Rejected; previous name kept. |
-| T05 | Set colour by hex and by swatch | Colour strip updates; band colours do not change. |
+| T05 | Set colour by hex and by swatch; enter `#AbC` | Colour strip updates; band colours do not change; the file holds `#aabbcc`. |
 | T06 | Rename a track to `<img src=x onerror=alert(1)>` | Shown as literal text; no script runs. |
 | T07 | Drag a sound onto the middle of a group | Becomes its last child; contiguity holds. |
 | T08 | Drag a group between two root rows | Whole subtree moves; order within it preserved. |
 | T09 | Drag a group onto its own descendant | No drop indicator; nothing changes on release. |
 | T10 | Drag a two-level group into another group | Refused (would exceed depth). |
 | T11 | `Alt+↑`, `Alt+↓`, `Alt+→`, `Alt+←` | Behave as §4.4; each is one undo step. |
-| T12 | Delete a group with 4 descendants | 5 rows removed; toast names the count; Undo restores all 5 with every value intact and in place. |
+| T12 | Delete a group with 4 descendants | A confirmation dialog names the count; `Cancel` changes nothing. On `Delete`, 5 rows are removed; the toast names the count; Undo restores all 5 with every value intact and in place. |
 | T13 | Ungroup | Children take the group's position at its level, in order. |
 | T14 | Duplicate a group | New subtree with new IDs directly after the original; values equal. |
 | T15 | Collapse a group, reload the project | Still collapsed. |
@@ -207,3 +206,15 @@ The precise questions for the Requester are in
 | T17 | Edit a band, reorder tracks, undo twice | Band and order both restored. |
 | T18 | Any sequence of the above | `validateTree` passes after every step (property-based unit test over random operation sequences). |
 | T19 | Header subtitle | Matches the actual counts after every add, delete, ungroup, and duplicate. |
+| T20 | A group whose sounds have Signal bands 50–100 Hz and 8–16 kHz | The group's Signal lane shows two derived segments with a gap between them. |
+| T21 | Same group, add a sound with Signal 90–200 Hz | The low segment becomes 50–200 Hz; still two segments. |
+| T22 | Group of sounds panned −30, 0, +15 | Pan cell shows a hollow bar from −30 to +15 and the readout `L30 – R15`. |
+| T23 | Group of two sounds with RMS −12.0 each | Group RMS reads `≈ −9.0`. |
+| T24 | Clear RMS on one of them | Group RMS shows `—`; the description reads `1 of 2 tracks have no RMS`. |
+| T25 | Group of sounds with Peak −6.0 and −3.0 | Group Peak reads `≥ −3.0`. |
+| T26 | Double-click, drag, and press editing keys on a group's lanes, pan, and levels | Nothing changes; no editor opens; no undo step. |
+| T27 | An empty group, and a group holding only an empty subgroup | All value cells blank; no dash. |
+| T28 | Collapse a subgroup inside a group | The outer group's values do not change. |
+| T29 | Import a file whose group object has a `pan` field | Refused, naming the field. |
+| T30 | Delete an empty group; delete a sound | No dialog; toast with Undo. |
+| T31 | With a delete toast showing, press `Alt+U` | The delete is undone; focus stays in the grid. |

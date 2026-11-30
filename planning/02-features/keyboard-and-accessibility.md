@@ -38,7 +38,7 @@ Focusing any cell selects its track.
 |---|---|
 | `F2` or `Enter` | Rename |
 | `Shift+F10` or the menu key | Open the track menu |
-| `Delete` | Delete the track (group: with descendants), with the undo toast |
+| `Delete` | Delete the track, with the undo toast. A group with children asks for confirmation first ([tracks-and-groups](tracks-and-groups.md) §3). |
 | `←` / `→` | Collapse / expand a group. On a nested row, `←` moves focus to the parent. |
 | `Alt+↑↓←→` | Move, indent, outdent ([tracks-and-groups](tracks-and-groups.md) §4.4) |
 | `Ctrl+D` | Duplicate |
@@ -100,6 +100,8 @@ technology.
 | Rulers | hidden from assistive technology (the values carry the information) | — |
 | Band editor | `dialog`, non-modal, labelled `Kick — Signal band` | Invalid state: `aria-invalid` on both fields, message linked with `aria-describedby` |
 | Trash in band editor | `button` | `Delete Kick Signal band` |
+| Group lane | `gridcell`, read-only | `Drums — Signal, 50 to 100 hertz and 8 to 16 kilohertz, calculated from 4 tracks`, or `Drums — Signal, empty` |
+| Group pan, RMS, Peak | `gridcell` with `aria-readonly`, not `slider` | `Drums — pan, 30 left to 15 right, calculated from 4 tracks`; `Drums — RMS, about minus 9.4`; `Drums — Peak, at least minus 3.0`; `Drums — RMS, not available, 2 of 5 tracks have no RMS` |
 | Save state | `status` (polite) | Its text |
 
 A single polite live region announces results that have no other audible effect: clamping,
@@ -118,6 +120,13 @@ impossible moves, undo and redo labels, and toast text.
 - `prefers-reduced-motion`: the clamp flash and toast transitions become instant.
 - Pointer targets keep at least the v7 sizes. The compact density is intentional; a larger
   density mode is out of scope for the prototype.
+- **Release bar for A02 and A04 (D-032).** A check that every task can be completed passes,
+  even if it is slow; slowness is written down as a finding for the next phase. Only a task
+  that cannot be completed blocks release.
+- **Slider proof (D-014, revised).** The custom sliders are checked with NVDA during the
+  first-milestone spike, before any visual polish. If name, role, value, or keyboard
+  operation fails there, the three controls switch to a visually hidden native range input
+  under the same drawn rail, and the switch is recorded in the decision log.
 
 ## 5. Acceptance criteria
 

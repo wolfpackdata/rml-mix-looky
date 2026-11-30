@@ -11,7 +11,7 @@
 | [`01-data-model.md`](01-data-model.md) | Project file format, validation rules, nesting model, storage layout, API. |
 | [`02-features/`](02-features/) | One spec per feature, each ending in acceptance criteria. |
 | [`03-ui-design.md`](03-ui-design.md) | Every visual change from the v7 reference and every new surface. |
-| [`04-open-questions.md`](04-open-questions.md) | Product decisions still owed. Group aggregation is the main one. |
+| [`04-open-questions.md`](04-open-questions.md) | Product decisions still owed. Only the DAW integration target remains. |
 | [`05-test-plan.md`](05-test-plan.md) | Test layers, the v7 acceptance IDs carried forward, and new ones. |
 | [`06-decisions.md`](06-decisions.md) | Numbered decision log (D-###). |
 | [`mockups/`](mockups/) | Static HTML mockups for surfaces the v7 reference did not design. |
@@ -55,7 +55,8 @@ app bar reads `MIX LOOKY`.
 | Unset state for RMS and Peak | Yes (new) | same |
 | Track and group create, rename, colour, reorder, delete | Yes (new) | [tracks-and-groups](02-features/tracks-and-groups.md) |
 | Nested groups with collapse | Yes (new) | same |
-| Group aggregation | Designed as a slot; behaviour is open (OQ-1) | same |
+| Group aggregation | Yes (new): group rows are calculated from the sounds inside them and are read-only (D-024) | same |
+| Recently deleted: restore or delete forever | Yes (new) | [projects-and-persistence](02-features/projects-and-persistence.md) §2.1 |
 | Project list, autosave, JSON export and import, sample project | Yes (new) | [projects-and-persistence](02-features/projects-and-persistence.md) |
 | Undo and redo | Yes (new) | [undo-redo](02-features/undo-redo.md) |
 | PNG export of the map | Yes (new) | [png-export](02-features/png-export.md) |
@@ -75,8 +76,20 @@ app bar reads `MIX LOOKY`.
 | Phase | Goal |
 |---|---|
 | **1 — Prototype** (this spec) | The complete manual workflow, running locally and offline from a checkout of this repo on Windows and macOS. |
-| **2–3 — DAW integration** | Tracks and values can come from a DAW session. Which DAW, which direction, and how live are open (OQ-3). |
+| **2–3 — DAW integration** | Tracks and values can come from a DAW session, only when the user asks for it (D-033). Which DAW, which fields, and one-off or re-runnable are open (OQ-3). |
 | Later | Packaging for other engineers, Snapshot view, multi-band lanes. None is designed here. |
+
+### First milestone: an end-to-end spike
+
+Before any feature is built, phase 1 starts with one thin slice through every layer (D-025):
+a launcher starts the built server; the browser creates a two-row project, saves it,
+reloads it, hits a revision conflict from a second tab, exports and re-imports the JSON, and
+exports a PNG. It runs in Chrome and Edge on Windows. The same milestone carries the NVDA
+check of one custom slider ([keyboard-and-accessibility](02-features/keyboard-and-accessibility.md) §4).
+
+The spike exists to find stack problems while they are cheap. If any step cannot be made to
+work, that is reported to the Requester before feature work starts. Feature work is not
+scaffolded in parallel with it.
 
 ## 5. Stack
 
@@ -87,15 +100,22 @@ Decision D-001. The setmaster3 survey that informed it is summarised in D-001's 
 | UI | React, TypeScript, Vite | Same family as setmaster3. |
 | UI state | zustand | One project store, one view store. |
 | Schema and validation | zod, in a package shared by UI and server | One definition of a valid project. |
-| Local server | Node (LTS) with Fastify | Serves the built UI and a small JSON API. Binds to `127.0.0.1` only. |
+| Local server | Node (one pinned LTS major) with Fastify | Serves the built UI and a small JSON API. Binds to `127.0.0.1` only. |
 | Persistence | One JSON file per project in the data directory | No database. |
 | Unit tests | Vitest | Pure maths, parsing, validation, reducers, aggregation. |
-| End-to-end tests | Playwright (Chromium) | Boots its own server on a temporary data directory. |
-| PNG export | `html-to-image`, bundled | See [png-export](02-features/png-export.md) for the fallback. |
+| End-to-end tests | Playwright (Chromium and Edge) | Boots its own server on a temporary data directory. |
+| PNG export | `html-to-image`, bundled | Chrome and Edge required; Safari best-effort ([png-export](02-features/png-export.md) §2). |
 
 Exact versions are pinned when the code is scaffolded: the current stable release of each,
 recorded in the lockfile. No runtime dependency may load anything from the network; fonts
 are the system stack the v7 spec names, so there are no font files.
+
+**Setting up a checkout (D-026).** The repo names one supported Node LTS major (in
+`.nvmrc` and `package.json` `engines`) and uses npm with a committed `package-lock.json`.
+A fresh checkout needs the network once, for `npm ci`; "offline" in this spec means every
+run after that. The start launcher checks first and stops with a plain message when Node is
+missing, is the wrong major, or dependencies have not been installed, naming the one command
+to run.
 
 **Why not setmaster3's Python backend.** setmaster3 needs pandas; Mix Looky computes nothing
 on the server. A Python backend would bring setmaster3's whole list of bundling problems
@@ -167,7 +187,7 @@ Decision D-002. All mutable state lives under one data directory.
 | Setting | Default | Per-process override |
 |---|---|---|
 | Data directory | Windows: `%APPDATA%\MixLooky` · macOS: `~/Library/Application Support/MixLooky` | `MIXLOOKY_DATA_DIR` |
-| Port | `8237` | `MIXLOOKY_PORT` |
+| Port | `8237` preferred; falls back (below) | `MIXLOOKY_PORT` |
 | Bind address | `127.0.0.1` (not configurable in the prototype) | — |
 
 The overrides double as the seam for automated tests: Playwright starts a server with a
@@ -197,13 +217,24 @@ Requirements:
   itself, and refuses to run unless the folder's name is exactly `MixLooky-test`, the folder
   is not a symlink or junction, and the test instance is stopped. It cannot be pointed at
   the production directory.
+- **Port fallback (D-002, revised).** The port is a preference, for production and test
+  alike. If the preferred port is held by something that is not this instance, the server
+  tries the next port up, for at most 20 ports, and starts on the first free one. The
+  launcher prints the address it opened, and never stops a process it does not own. If none
+  of the 20 is free it stops and says so.
+- **Stale instance file.** If `instance.json` names a process that is gone, or a port that
+  does not answer with the same token, the file is stale: the launcher removes it and starts
+  normally.
+- **One at a time.** Start, stop, and reset for an instance take a lock file in its data
+  directory, so a start cannot race a reset. A lock older than 60 seconds whose process is
+  gone is ignored.
 - The server refuses to start if its data directory is not writable, and says so.
 - Server output goes to `logs/server-<port>.log` in the data directory.
 
 ### Telling the instances apart
 
 setmaster3's two instances look identical and rely on the user checking the port. Mix Looky
-improves on that: `GET /api/status` reports `instanceKind` (`production` or `test`), and a
+does not rely on the port at all, since either instance may have fallen back to another one: `GET /api/status` reports `instanceKind` (`production` or `test`), and a
 test instance shows a `TEST INSTANCE` chip in the app bar and prefixes the browser tab title
 with `[TEST]`. See [03-ui-design](03-ui-design.md) §2.
 
@@ -213,9 +244,12 @@ Written for an end user, covering:
 
 - What the test instance is, and that real projects are untouched by it.
 - How to start, stop, and reset it.
-- Cautions: check for the `TEST INSTANCE` chip (or the port in the address bar) before
-  deleting or importing anything; import, delete, and reset act on whichever instance is in
+- Cautions: check for the `TEST INSTANCE` chip before deleting or importing anything (the
+  port in the address bar is not a reliable sign, because an instance moves to another port
+  when its usual one is taken); import, delete, and reset act on whichever instance is in
   the current tab.
+- First-time setup: the Node version needed and the one install command, and that the
+  network is needed only for that step.
 
 ## 8. DAW integration seam (phase 2–3, not built)
 
@@ -225,29 +259,33 @@ To avoid a rewrite later, phase 1 commits to these and nothing more:
 1. **The server owns integration.** A future connector lives in `server/` (or a sibling
    process it supervises) and writes through the same project repository as the API. The UI
    never talks to a DAW.
-2. **The schema reserves two optional fields**, ignored by the prototype's UI but preserved
-   on load and save (see [01-data-model](01-data-model.md) §2.5): a per-track `link` naming
-   an external track, and a per-value `provenance` map recording whether a value was typed
-   or imported.
-3. **Stable track IDs.** Every track has an ID that never changes on rename or reorder, so
-   an external track can be mapped to it.
-4. **External change handling.** The save path already detects that a project changed on
-   disk underneath an open tab (revision check, [projects-and-persistence](02-features/projects-and-persistence.md)
-   §5). A connector writing to a project reuses that path.
+2. **Stable track IDs.** Every track has an ID that never changes on rename or reorder, so
+   an external track can be mapped to it. The file reserves nothing else: integration fields
+   are added with a schema version bump when the target is known (D-011, revised).
+3. **User-initiated only (D-033).** The first integration runs when the user asks for it: a
+   one-off import, or a sync the user re-runs. Nothing writes to a project in the background,
+   so the pick-one-side conflict handling in
+   [projects-and-persistence](02-features/projects-and-persistence.md) §5 stays adequate.
+4. **Depth.** A DAW folder tree deeper than three levels is not flattened silently: the
+   import stops and reports which folders are too deep (D-030).
 
-Which DAW, whether data flows one way or both, and whether it is a one-off import or a live
-link are open (OQ-3). Nothing in phase 1 should assume an answer.
+Which DAW, which fields, whether the import is one-off or re-runnable, and which side wins a
+disagreement are open (OQ-3). Nothing in phase 1 should assume an answer.
 
 ## 9. Non-functional requirements
 
-- **Offline.** No network requests other than to its own `127.0.0.1` origin, at any time.
+- **Offline.** No network requests other than to its own `127.0.0.1` origin, at any time
+  the app is running. The one-time `npm ci` on a fresh checkout is the only step that needs
+  the network.
 - **Local only.** The server binds to loopback and rejects requests whose `Host` header is
   not `127.0.0.1:<port>` or `localhost:<port>`. No CORS headers are sent.
-- **Browsers.** Current Chrome and Edge on Windows; current Chrome and Safari on macOS.
-  Firefox should work but is not a release gate for the prototype.
+- **Browsers.** Current Chrome and Edge on Windows are the release gate. Chrome on macOS is
+  expected to behave the same. Safari is best-effort and is not checked for the prototype
+  (D-020, revised). Firefox should work but is not a gate either.
 - **Size.** Smooth dragging with 100 tracks. No virtualisation is required at that size; if
   it proves necessary it must not change row geometry.
 - **Data safety.** A crash or power loss during a save never leaves a truncated project
-  file (atomic write). Deleting a project moves it to a trash folder rather than erasing it.
+  file (atomic write). Deleting a project moves it to a trash folder; only `Delete forever`
+  on the Recently deleted screen erases one.
 - **Untrusted text.** Track names, classifications, project names, and imported files are
   rendered as text, never as HTML.

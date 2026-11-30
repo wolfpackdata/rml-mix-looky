@@ -9,7 +9,7 @@ and the server API. It replaces the "recommended prototype model" in the v7 spec
 erDiagram
   PROJECT ||--o{ TRACK : "tracks (display order)"
   TRACK ||--o{ TRACK : "parentId (groups only)"
-  TRACK ||--|| BANDS : has
+  TRACK ||--o| BANDS : "sounds only"
   BANDS ||--o| BAND : "one per dimension, or null"
   PROJECT ||--|| VIEW : "view (collapsed groups)"
   PROJECT {
@@ -29,9 +29,9 @@ erDiagram
     string name
     string classification
     string color
-    int pan
-    number rmsDbfs "nullable"
-    number peakDbfs "nullable"
+    int pan "sounds only"
+    number rmsDbfs "sounds only, nullable"
+    number peakDbfs "sounds only, nullable"
   }
   BAND {
     number lowHz
@@ -49,20 +49,27 @@ type Dimension = 'signal' | 'distortion' | 'saturation' | 'overdrive' | 'reverb'
 
 type Band = { lowHz: number; highHz: number };
 
-type Track = {
+type TrackBase = {
   id: string;                         // UUID v4, never changes
-  kind: 'sound' | 'group';
   parentId: string | null;            // id of the containing group, or null at the root
   name: string;                       // 1-80 chars after trimming
   classification: string;             // 0-40 chars, free text
   color: string;                      // '#rrggbb', lower case
+};
+
+type Sound = TrackBase & {
+  kind: 'sound';
   bands: Record<Dimension, Band | null>;
   pan: number;                        // integer -50..+50
   rmsDbfs: number | null;             // -48.0..0.0 in 0.1 steps, or null = unset
   peakDbfs: number | null;            // same
-  link?: ExternalLink;                // reserved, section 2.5
-  provenance?: Provenance;            // reserved, section 2.5
 };
+
+type Group = TrackBase & {
+  kind: 'group';                      // no bands, pan, or levels: section 2.2
+};
+
+type Track = Sound | Group;
 
 type MixProject = {
   schemaVersion: 1;
@@ -85,7 +92,7 @@ type MixProject = {
 | `bands[d]` | `null`, or `20 <= lowHz < highHz <= 20000`, both finite. Stored at full precision; never rounded on save. |
 | `pan` | Integer in −50…+50. New tracks start at 0. |
 | `rmsDbfs`, `peakDbfs` | `null`, or a multiple of 0.1 in −48.0…0.0. If both are set, `rmsDbfs <= peakDbfs`. |
-| `color` | Exactly `#` plus six hex digits. Normalised to lower case on write. |
+| `color` | Exactly `#` plus six hex digits. Normalised to lower case on write. The colour popover expands a typed `#rgb` to six digits before it reaches the document, so the short form never appears in a file. |
 | `meter.numerator` | Integer 1…32. |
 | `meter.denominator` | One of 1, 2, 4, 8, 16, 32. |
 | `bpm` | Rounded to two decimals on commit. |
@@ -117,36 +124,28 @@ determines the array; the editor's reorder operations (see
 [tracks-and-groups](02-features/tracks-and-groups.md) §4) must keep them true, and a pure
 function `validateTree(tracks)` checks them on every load, import, and save.
 
-A group is a row in its own right. It has its own six lanes, pan, and levels, exactly like a
-sound. What those values *mean* for a group that has children is the aggregation question
-(OQ-1); the file format is the same under every candidate answer, because aggregates are
-derived and never stored.
+A group is a row in its own right but **holds no values of its own** (D-024). It has a
+name, classification, and colour, and nothing else: a group object with `bands`, `pan`,
+`rmsDbfs`, or `peakDbfs` is invalid. What a group row displays is calculated from the sounds
+inside it ([tracks-and-groups](02-features/tracks-and-groups.md) §7) and is never stored.
 
 ### 2.3 Unset levels
 
-`rmsDbfs: null` and `peakDbfs: null` mean "not measured". New tracks and groups start with
-both null. This differs from the v7 spec, which defaulted new rows to −48 (D-008). Each of
+`rmsDbfs: null` and `peakDbfs: null` mean "not measured". New sounds start with both null. This differs from the v7 spec, which defaulted new rows to −48 (D-008). Each of
 the two can be set or unset independently.
 
 ### 2.4 Derived, never stored
 
 Pixel and percent positions, formatted numbers, octave labels, pan colour, LED colours, row
-ordinals, track and group counts, depth, whether a group has children, and any aggregate.
+ordinals, track and group counts, depth, whether a group has children, and every value shown
+on a group row.
 
-### 2.5 Reserved for DAW integration
+### 2.5 Nothing reserved for DAW integration
 
-Optional, absent in everything the prototype creates. The prototype's schema **accepts and
-round-trips** them unchanged and gives them no UI.
-
-```ts
-type ExternalLink = { source: string; externalId: string; label?: string };
-
-type ValueKey = Dimension | 'pan' | 'rmsDbfs' | 'peakDbfs';
-type Provenance = Partial<Record<ValueKey, { origin: 'manual' | 'imported'; at: string }>>;
-```
-
-An absent `provenance` entry means "manual". Phase 2 may tighten these shapes with a schema
-version bump; phase 1 only promises not to discard them.
+The file carries no integration fields in phase 1 (D-011, revised). Stable track IDs are the
+only commitment. Fields that link a track to a DAW, or record where a value came from, are
+added with a `schemaVersion` bump once OQ-3 is answered, so their shape is designed against a
+real target rather than guessed.
 
 ### 2.6 Versioning and unknown fields
 
@@ -165,7 +164,7 @@ version bump; phase 1 only promises not to discard them.
   projects/
     <project-id>.json
   trash/
-    <project-id>.<timestamp>.json     deleted projects
+    <trash-id>.json                   deleted projects; trash-id = <project-id>.<timestamp>
   settings.json                       app-level settings (last opened project id)
   instance.json                       pid, port, token of the running server
   logs/
@@ -175,19 +174,25 @@ version bump; phase 1 only promises not to discard them.
 - File names use the project `id`, not the project name, so renaming never moves a file.
 - **Atomic write:** write `<id>.json.tmp` in the same folder, flush, then rename over the
   target.
-- **Delete** moves the file to `trash/` with a timestamp. The prototype has no UI to restore
-  from trash; a user can move the file back by hand. The trash is never emptied
-  automatically.
+- **Delete** moves the file, byte for byte, to `trash/` under a trash ID. It can be restored
+  from the delete toast or from the Recently deleted screen
+  ([projects-and-persistence](02-features/projects-and-persistence.md) §2.1). The trash is
+  never emptied automatically; a file leaves it only by `Restore` or `Delete forever`.
 - A file in `projects/` that fails validation is **left in place** and listed in the project
   list as unreadable, with the validation message. It is never deleted or overwritten.
 
-## 4. Sample project
+## 4. Sample project and test fixture
 
 The eight-track fixture from the v7 spec §9.1 ships **inside the app bundle**, not in the
 data directory. It is a constant in `shared/`, with fixed IDs, all eight rows at the root
 with `kind: 'sound'` and no nesting, so the v7 acceptance test L01 (8 rows, 48 lanes, 31
 bands) holds unchanged. How it behaves when opened is in
 [projects-and-persistence](02-features/projects-and-persistence.md) §6.
+
+A second constant, the **nested fixture**, lives beside it for automated and visual tests
+only (D-029). It has three levels, a collapsed group, an empty group, a sound with unset
+levels, and children whose bands leave a gap in at least one dimension. It never appears in
+the project list.
 
 ## 5. Server API
 
@@ -198,10 +203,13 @@ JSON over HTTP on the loopback port. All bodies are `application/json`. Errors a
 |---|---|---|
 | `GET /api/status` | Instance identity | `{ app: 'mix-looky', version, instanceKind, port, token, dataDir }` |
 | `GET /api/projects` | List projects | Array of `{ id, name, trackCount, updatedAt, readable, problem? }`, newest first. |
-| `POST /api/projects` | Create | Body: a project without `revision`, `createdAt`, `updatedAt`, or `{ name }` for an empty one. A body `id` that already exists gets a fresh ID (this is how import and duplicate work). Returns the stored project. |
+| `POST /api/projects` | Create | Body: a whole project document, or `{ name }` for an empty one. The server **ignores** any `id`, `revision`, `createdAt`, and `updatedAt` in the body and assigns fresh ones, so an exported file can be posted unchanged (this is how import and duplicate work). Returns the stored project. |
 | `GET /api/projects/:id` | Read | 404 if absent, 422 with the validation problem if unreadable. |
-| `PUT /api/projects/:id` | Save | Body includes the `revision` the client last saw. If it matches the file, the server stores the project with `revision + 1` and returns it. If not, `409` with code `revision_conflict` and the current revision. |
-| `DELETE /api/projects/:id` | Move to trash | 204. |
+| `PUT /api/projects/:id` | Save | Body includes the `revision` the client last saw. If it matches the file, the server stores the project with `revision + 1` and returns it. If not, `409` with code `revision_conflict` and the current revision. If the project is in the trash, `410` with code `project_deleted` and its `trashId`. |
+| `DELETE /api/projects/:id` | Move to trash | `200` with `{ trashId }`. Unconditional: it carries no revision. |
+| `GET /api/trash` | List deleted projects | Array of `{ trashId, id, name, trackCount, deletedAt }`, newest first. |
+| `POST /api/trash/:trashId/restore` | Restore | Moves that exact file back to `projects/`: same `id`, `revision`, and timestamps. Returns the project. `404` if the entry is gone. |
+| `DELETE /api/trash/:trashId` | Delete forever | 204. The only operation that erases a project. |
 | `GET /api/settings` / `PUT /api/settings` | App settings | `{ lastProjectId: string \| null }` |
 
 There is no export or import endpoint: export is a client-side download of the project

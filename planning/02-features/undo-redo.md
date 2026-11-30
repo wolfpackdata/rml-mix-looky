@@ -9,6 +9,10 @@ New in the prototype (D-007). The v7 reference has none.
 - History stores **document snapshots**, not inverse operations. The project document is a
   small immutable object (structural sharing keeps a snapshot cheap), and snapshotting
   cannot get an inverse wrong.
+- A snapshot is the document **without its `view` section**. Applying one replaces
+  everything except `view`, so the groups that are collapsed now stay collapsed whatever
+  step is undone or redone. A restored group that did not exist a moment ago comes back
+  expanded.
 - Up to 200 steps. The oldest is dropped beyond that.
 - Making a new edit after undoing discards the redo stack.
 
@@ -66,3 +70,4 @@ for the accessible names and the delete toast.
 | Z07 | Make 201 edits, undo 200 times | Undo becomes disabled; the first edit remains applied. |
 | Z08 | Undo a delete | Restored rows are in their original positions and the first is selected and visible. |
 | Z09 | Undo, wait for autosave, reload | The undone state is what loads. |
+| Z10 | Edit a band, collapse a group, undo, redo | The group is collapsed after each step; only the band changes. |

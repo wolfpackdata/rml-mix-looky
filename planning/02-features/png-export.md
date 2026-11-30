@@ -36,10 +36,11 @@ This reuses the real rendering path, so the export cannot drift from the screen.
 here because the UI uses only system fonts, inline SVG, and CSS, with no external
 resources.
 
-**Fallback.** If cross-browser testing shows the DOM rasteriser is unreliable (Safari is
-the usual risk), replace it with a dedicated canvas painter that draws from the same
-derived geometry in `shared/`. The acceptance criteria below are written so either
-implementation satisfies them. Record the switch in the decision log.
+**Browsers (D-020, revised).** Export must work in Chrome and Edge. Safari is best-effort:
+it is not a release check, and a Safari-only failure is recorded as a known limit rather than
+fixed. No canvas painter is built for the prototype. If the DOM rasteriser fails in Chrome or
+Edge during the first-milestone spike ([00-overview](../00-overview.md) §4), that is reported
+to the Requester before any feature work continues.
 
 Export works on the sample and on a project in the conflict or failed-save state; it uses
 the document in the tab.
@@ -61,4 +62,5 @@ copying to the clipboard.
 | X06 | Export on the test instance | No `TEST INSTANCE` chip in the image. |
 | X07 | Export with the network disabled | Succeeds; the network panel shows no requests. |
 | X08 | A track with unset levels | Rendered in the unset style, not at −48. |
-| X09 | Export in Chrome, Edge, and Safari | All three produce an image passing X01–X03. |
+| X09 | Export in Chrome and Edge on Windows | Both produce an image passing X01–X03. Browser versions are recorded with the result. |
+| X10 | Export the nested fixture | Group rows show their derived bands, pan range, and levels in the derived style. |

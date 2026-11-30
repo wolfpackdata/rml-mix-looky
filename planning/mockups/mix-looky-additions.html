@@ -168,8 +168,8 @@ body{margin:0;padding:28px 24px 60px;background:#0d0e10;color:#d5d8df;font:13px 
 <p class="cap">RMS and Peak can each be unset. An unset value shows a dash, no handle, and no lit segments, so it cannot be read as −48 dBFS.</p>
 <div class="flexrow" id="b4"></div></section>
 
-<section class="board"><h2><b>5</b>Group aggregation candidates <span class="tag" style="margin-left:8px">open decision OQ-1</span></h2>
-<p class="cap">The same Drums group (Kick, Snare / Clap, Hi-hats) under each candidate. Derived values use the outline-only style so they are never mistaken for typed values. In these boards the derived frequency value is the envelope of the children, pan is the left-to-right range, RMS is a power sum and Peak is the largest child peak; each of those is itself an open choice.</p>
+<section class="board"><h2><b>5</b>Derived group rows <span class="tag" style="margin-left:8px">decided: B (D-024)</span></h2>
+<p class="cap">The same Drums group (Kick, Snare / Clap, Hi-hats). Candidate B is the chosen model: a group row shows only values calculated from the sounds inside it, in the outline style, and is read-only. A and C are kept for the record. This board predates two rulings and has not been redrawn: the spec draws each lane as the true union of the children (separate segments where there is a gap), where this board draws one envelope band; and the spec prefixes the group RMS readout with ≈ and the Peak readout with ≥.</p>
 <div id="b5"></div></section>
 
 <section class="board"><h2><b>6</b>Project list</h2>
@@ -244,7 +244,7 @@ const menu=`<div class="mxmenu" style="left:128px;top:46px"><div>Rename <kbd>F2<
 const $=id=>document.getElementById(id);
 
 // Board 1
-$("b1").innerHTML=bar()+tool()+header("6 sounds · 3 groups")+
+$("b1").innerHTML=bar()+tool()+header("8 sounds · 3 groups")+
  row(T.drums,{num:"01"})+row(T.kick,{num:"02",depth:1})+row(T.snare,{num:"03",depth:1,selected:true,extra:menu})+row(T.hats,{num:"04",depth:1})+
  row(T.bass,{num:"05"})+row(T.synths,{num:"06",collapsed:2})+
  row(T.vox,{num:"09"})+row(T.chops,{num:"10",depth:1})+
@@ -271,9 +271,9 @@ $("b4").innerHTML=g({rms:null,peak:null},"Both unset: a new track.")+g({rms:-18.
 const kids=row(T.kick,{num:"02",depth:1})+row(T.snare,{num:"03",depth:1})+row(T.hats,{num:"04",depth:1});
 const cand=(letter,title,text,grp)=>`<div style="margin-bottom:26px"><div style="margin:0 0 8px"><span class="tag">${letter}</span><b>${title}</b> <span style="color:#969eab">— ${text}</span></div><div class="frame"><div class="mx w1440">${header("3 sounds · 1 group")}${grp}${kids}</div></div></div>`;
 $("b5").innerHTML=
- cand("A","Manual","the group row shows only what was typed for it. Nothing is derived. This is the prototype's behaviour until OQ-1 is answered.",row(T.drums,{num:"01"}))+
- cand("B","Derived","the group row shows only the aggregate of its children, in the outline style, and is read-only while it has children.",row(T.drums,{num:"01",derived:AGG}))+
- cand("C","Manual with derived underlay","typed values as normal, with the aggregate outlined behind them, so drift between the two is visible.",row(T.drums,{num:"01",under:AGG}));
+ cand("A","Manual","not chosen. The group row shows only what was typed for it; nothing is derived.",row(T.drums,{num:"01"}))+
+ cand("B","Derived","chosen. The group row shows only the aggregate of its children, in the outline style, and is read-only. A group holds no typed values at all.",row(T.drums,{num:"01",derived:AGG}))+
+ cand("C","Manual with derived underlay","not chosen. Typed values as normal, with the aggregate outlined behind them.",row(T.drums,{num:"01",under:AGG}));
 
 // Board 6
 const plrow=(n,tr,when,cls)=>`<div class="plrow ${cls||''}"><span class="n">${n}</span><span class="m">${tr}</span><span class="m">${when}</span><span class="mxmini">⋮</span></div>`;

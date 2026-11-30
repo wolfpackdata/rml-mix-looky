@@ -10,7 +10,7 @@
 | Brand `MIX / MAP` | Reads `MIX LOOKY`, same style. Links to the project list. |
 | `TEMPO · BPM` `120.00 ↕` | Editable (§2). The `↕` glyph is dropped: it implied a drag control that does not exist. |
 | `METER` `4/4` | Editable (§2). |
-| Tab `▤ Arrangement` | Kept as a single, non-interactive section label. Working text `Frequency map` (OQ-2). It is styled as in v7 and has no tab semantics until a second view exists. |
+| Tab `▤ Arrangement` | Kept as a single, non-interactive section label reading `Frequency map` (D-031). It is styled as in v7 and has no tab semantics until a second view exists. |
 | `Untitled Mix 01` | The project's real name; click to rename. |
 | `Save project` | Removed. Replaced by the save state and the project menu ([projects-and-persistence](projects-and-persistence.md) §3–§4). |
 | `＋ Add track`, `＋ Add group` | Functional ([tracks-and-groups](tracks-and-groups.md) §2). |
@@ -56,7 +56,9 @@ When `/api/status` reports `instanceKind: 'test'`:
 - A `TEST INSTANCE` chip sits immediately after the brand.
 - The document title is prefixed `[TEST] `.
 
-On a production instance neither appears. Document title format:
+On a production instance neither appears. Because either instance can end up on a port
+other than its usual one ([00-overview](../00-overview.md) §7), the chip and the title are
+the way to tell them apart; the port is not. Document title format:
 `<project name> — Mix Looky`, or `Mix Looky` on the project list.
 
 ## 5. Notifications
@@ -65,9 +67,10 @@ On a production instance neither appears. Document title format:
   one-line confirmations such as `Exported "Name.png"`. They never carry errors that need
   action.
 - **Bars** (full width under the toolbar, persistent until resolved): sample notice, save
-  conflict.
+  conflict, deleted elsewhere.
 - **Dialogs** (modal, focus-trapped): import failure, leave-with-unsaved, PNG export
-  options. Nothing else is modal.
+  options, and the three delete confirmations (group with children, project, delete
+  forever). Nothing else is modal.
 
 ## 6. Acceptance criteria
 

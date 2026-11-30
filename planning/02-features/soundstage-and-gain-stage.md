@@ -17,7 +17,9 @@ amount, so the drawn marker and the pointer disagree near the ends; and the two 
 double-click each move the value before the editor opens.
 
 The prototype implements each of the three controls as a custom element with
-`role="slider"`:
+`role="slider"`. This is conditional on a screen-reader proof in the first milestone; the
+fallback is a hidden native input under the same rail
+([keyboard-and-accessibility](keyboard-and-accessibility.md) §4).
 
 - **Mapping:** value = linear map of pointer x across the full rail width, endpoints
   included. At the minimum and maximum the drawn marker is centred exactly on the rail end.
@@ -102,8 +104,14 @@ See mockup board 4.
 
 ### 4.5 Meaning
 
-Unset is not zero and not −48. PNG export, aggregation (whatever is decided), and any
-future DAW import treat unset as "no data".
+Unset is not zero and not −48. PNG export and any future DAW import treat unset as
+"no data". For a group, one unset descendant makes the group's RMS (or Peak) unset
+([tracks-and-groups](tracks-and-groups.md) §7.2).
+
+### 4.6 Group rows
+
+A group's pan and levels are calculated and read-only: no handles, no editors, no keyboard
+changes. Everything else in this file applies to sound rows only.
 
 ## 5. Acceptance criteria
 
