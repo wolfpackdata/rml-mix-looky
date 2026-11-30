@@ -39,6 +39,14 @@ writes with ` [codex]`**; Claude's are unmarked. If the SOP link doesn't resolve
 Requester it's dead, then search the Notion teamspace for the *Wolfpack Notion SOP* page
 (Wolfpack Document Hub) to recover the current URL.
 
+### This repo's Notion pages (permanent)
+- **Product:** [Mix Looky](https://app.notion.com/p/428c70e5c7b48111963bc501731030de) — the
+  Wolfpack Product this repo implements. **This mapping does not change.**
+- **Current project:** [Mix Looky V1](https://app.notion.com/p/428c70e5c7b4816ab1f3d1aa434aa4e4)
+  — the project work for this repo is under until it is superseded.
+
+Tasks created for this repo link both.
+
 ## Secrets — 1Password
 A build or command that needs 1Password runs through **one signed-in PowerShell worker** per
 session draining a job queue — never a per-command `op signin`, never `op read`, never an

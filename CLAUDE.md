@@ -27,6 +27,14 @@ Full SOP page (readable from any session, mobile included):
 link doesn't resolve, warn the Requester it's dead, then search the Notion teamspace for
 the *Wolfpack Notion SOP* page (Wolfpack Document Hub) to recover the current URL.
 
+### This repo's Notion pages (permanent)
+- **Product:** [Mix Looky](https://app.notion.com/p/428c70e5c7b48111963bc501731030de) — the
+  Wolfpack Product this repo implements. **This mapping does not change.**
+- **Current project:** [Mix Looky V1](https://app.notion.com/p/428c70e5c7b4816ab1f3d1aa434aa4e4)
+  — the project work for this repo is under until it is superseded.
+
+Tasks created for this repo link both.
+
 ## Secrets — 1Password
 When a script, build, or command needs 1Password, start **one long-lived PowerShell worker per
 session** that runs `op signin` once and executes every secret-bearing step from a **job
